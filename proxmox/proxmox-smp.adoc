@@ -108,13 +108,83 @@ EOF
 
 
 
+[[ontap-user-permissions]]
+=== ONTAP 用户权限
+
+SMP 通过 ONTAP REST API 管理 ONTAP。不要使用集群 `admin`或 SVM `vsadmin`帐户，而是创建一个具有自定义 REST 角色的专用 ONTAP 用户，该角色仅授予 SMP 所需的访问权限。
+
+对端点的访问也适用于其下的端点。例如，对  `/api/storage/volumes` 的访问包括卷快照和卷文件。
+
+[cols="2,1,3"]
+|===
+| REST API 端点 | 访问 | 用于 
+
+
+| /api/cluster | 只读 | 添加 ONTAP、发现、作业状态和每日 AutoSupport 指标 
+
+
+| /api/svm/svms | 只读 | 发现和 SVM 选择 
+
+
+| /api/storage/aggregates | 只读 | 在配置期间选择聚合 
+
+
+| /api/network/ip/interfaces | 只读 | 选择首选数据 LIF 和 iSCSI 目标 
+
+
+| /api/storage/volumes | all | 创建、调整大小和删除数据存储卷；创建、还原和删除快照；FlexClone 卷；以及虚拟机磁盘还原 
+
+
+| /api/protocols/nfs/export-policies | read_create_modify | 创建和更新导出策略 
+
+
+| /api/storage/luns | all | 创建、恢复和删除 LUN 和临时 LUN 克隆 
+
+
+| /api/protocols/san/igroups | all | 创建和验证启动器组，并在还原后移除临时 igroup 
+
+
+| /api/protocols/san/lun-maps | all | 映射和取消映射 LUN 
+
+
+| /api/storage/file/clone | read_create | 备份前进行虚拟机克隆和克隆拆分状态检查 
+
+
+| /api/private/cli/volume/snapshot/restore-file | read_create | 从快照恢复 LUN 
+
+
+| /api/snapmirror/relationships | read_create | 备份后更新 SnapMirror。仅当备份策略使用此选项时才需要。 
+
+
+| /api/storage/storage-units | all | 在 ASA r2 系统上进行配置、备份和还原。仅适用于 ASA r2 系统。 
+|===
+要创建角色和用户，请在 ONTAP 集群上完成以下步骤：
+
+. 创建 REST 角色，对表中的每个端点和访问级别重复命令：
++
+[source, cli]
+----
+security login rest-role create -vserver <cluster_or_svm_name> -role smp_role -api /api/storage/volumes -access all
+----
+. 创建 SMP 用户并分配角色：
++
+[source, cli]
+----
+security login create -vserver <cluster_or_svm_name> -user-or-group-name smp_user -application http -authentication-method password -role smp_role
+----
+
+
+当您使用 SVM 管理 LIF 将 ONTAP 添加到 SMP 时，请在 SVM 上创建角色和用户。使用 `vserver add-aggregates`命令将 SMP 可以使用的聚合分配给 SVM，以便它们在配置期间可用。
+
+
+
 [[install-and-set-up-storage-manager-for-proxmox]]
 == 安装和设置 Storage Manager for Proxmox
 
 要开始使用 SMP，请在指定的虚拟机上使用 Windows 操作系统。SMP 可以在 Windows Server 2019、2022 和 2025 上运行。
 
 .步骤
-. 从 https://console.bluexp.netapp.com/automationHub["NetApp Console 自动化中心"^]下载 SMP 包（约 17MB）。
+. 从 https://console.netapp.com/automationHub["NetApp Console 自动化中心"^]下载 SMP 包（约 17MB）。
 +
 .查看 SMP 下载页面
 [%collapsible]
@@ -188,6 +258,7 @@ image::proxmox-smp-image5.png[SMP 用户界面主屏幕]
 * 已安装 SMP
 * SMP 实例可连接到 Proxmox 节点和存储系统
 * ONTAP 集群提供 NFS 或 iSCSI 存储池
+* 具有所需权限的 ONTAP 用户。有关详细信息，请参见 <<ONTAP 用户权限>>。
 * 使用 DNS 名称时，DNS 解析已到位。否则，请使用 IP 地址进行发现。
 * 环境具有受支持版本的 Proxmox Virtual Environment 服务器
 
@@ -950,6 +1021,17 @@ image::proxmox-smp-image44.png[显示作业历史记录和操作状态的过程�
 image::proxmox-smp-image45.png[显示集群运行状况的 SMP Dashboard,VM distribution,and resource utilization]
 
 ====
+
+
+[[alerting]]
+=== 警报
+
+SMP 不会发送失败作业的电子邮件或其他通知。使用流程日志查看作业状态。对于主动警报，请在存储和虚拟机监控程序层上配置通知：
+
+* *ONTAP*：配置 EMS 事件通知，以发送有关卷容量、快照、SnapMirror 和反勒索软件事件的电子邮件或 syslog 警报。有关详细信息，请参见 link:https://docs.netapp.com/us-en/ontap/error-messages/configure-ems-notifications-concept.html["配置 EMS 事件通知"^]。
+* *Proxmox VE*：在 Proxmox VE 通知系统中配置通知目标（SMTP、sendmail 或 webhook）和匹配器，以接收节点和存储事件的警报。有关详细信息，请参见 link:https://pve.proxmox.com/pve-docs/chapter-notifications.html["Proxmox VE 通知文档"^]。
+
+
 
 
 [[summary]]

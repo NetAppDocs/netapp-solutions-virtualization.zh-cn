@@ -7911,7 +7911,6 @@
   <block id="7cb380268ba5ef101fd192503c03a851" category="section-title">安装和设置 Storage Manager for Proxmox</block>
   <block id="8ef7d23c0a4123be31ad9a21042f57e9" category="paragraph">要开始使用 SMP，请在指定的虚拟机上使用 Windows 操作系统。SMP 可以在 Windows Server 2019、2022 和 2025 上运行。</block>
   <block id="f75fc37643c9a38461b3a62dab08a144" category="inline-link">NetApp Console 自动化中心</block>
-  <block id="29deacf315fbfe62c3462b416af7aba5" category="list-text">从<block ref="0398c7fb0cc5a396466a8e016035628d" category="inline-link-rx"></block>下载 SMP 包（约 17MB）。</block>
   <block id="b7982d00d3982934a62491f7e24e253c" category="example-title">查看 SMP 下载页面</block>
   <block id="e6b01aba18ae9101d6eae1b7f434703b" category="image-alt">NetApp Console 自动化中心上的 SMP 安装程序下载页面</block>
   <block id="c77cdfc65f1e1add4c6d39d770ada25d" category="list-text">解压缩软件包。</block>
@@ -10757,4 +10756,50 @@
   <block id="8630286f7f0c6df3110c469fde71488d" category="paragraph">现在您可以安装 Migration Toolkit for Virtualization (MTV)。有关安装的帮助，请参见所提供的<block ref="684d83d1bf0551153556a173bf68c205" category="inline-link-macro-rx"></block>说明。</block>
   <block id="ea84cd4ed6281427dce77380eef8157b" category="paragraph">按照提供的说明<block ref="387e79dd099ff24c4be03cc7219dd965" category="inline-link-macro-rx"></block>创建 VDDK 镜像，并将其推送到可从 OpenShift 集群访问的镜像仓库。</block>
   <block id="5cd4458941cea4ae1dfb6f56491febbb" category="paragraph">按照提供的说明<block ref="8e9c654427e4288e55170a72ccab8593" category="inline-link-macro-rx"></block>创建迁移计划</block>
+  <block id="e7fdf039077e689ff6b8fd6f62982762" category="section-title">ONTAP 用户权限</block>
+  <block id="45eb2adf409cbfe039f4e5f9b8df6548" category="paragraph">SMP 通过 ONTAP REST API 管理 ONTAP。不要使用集群<block ref="21232f297a57a5a743894a0e4a801fc3" prefix=" " category="inline-code"></block>或 SVM<block ref="6173aa5206484b5224450952747c7148" prefix=" " category="inline-code"></block>帐户，而是创建一个具有自定义 REST 角色的专用 ONTAP 用户，该角色仅授予 SMP 所需的访问权限。</block>
+  <block id="e2327e372efec11b992870e73ab8a5ff" category="paragraph">对端点的访问也适用于其下的端点。例如，对 <block ref="e4bda0100c995f1a022b02958516473a" prefix=" " category="inline-code"></block> 的访问包括卷快照和卷文件。</block>
+  <block id="f5791a18ace280c34a57c2ee7a726d7b" category="cell">用于</block>
+  <block id="d48b8c7902dee00442e14d9b1af3af1b" category="cell">/api/cluster</block>
+  <block id="336ebbb2179beaa7340a4f1620f3af40" category="cell">只读</block>
+  <block id="498613e2d74c21fe8b65414c81e32eb1" category="cell">添加 ONTAP、发现、作业状态和每日 AutoSupport 指标</block>
+  <block id="9c52661d131f07face38ff3baa271d09" category="cell">/api/svm/svms</block>
+  <block id="145230843e2f0a0ca7e45c678e69b5c2" category="cell">发现和 SVM 选择</block>
+  <block id="9c00c4c82590637bd6e1c6cc201ec33f" category="cell">/api/storage/aggregates</block>
+  <block id="58cbc3b39a08954e70fee531e42990cf" category="cell">在配置期间选择聚合</block>
+  <block id="a00c50b90749f90a36742b8673eb5362" category="cell">/api/network/ip/interfaces</block>
+  <block id="9eb5e7b8f7877bdc9cd411a27e0d293a" category="cell">选择首选数据 LIF 和 iSCSI 目标</block>
+  <block id="e4bda0100c995f1a022b02958516473a" category="cell">/api/storage/volumes</block>
+  <block id="a181a603769c1f98ad927e7367c7aa51" category="cell">all</block>
+  <block id="a9b7320c5685e848af0de2f12f1de866" category="cell">创建、调整大小和删除数据存储卷；创建、还原和删除快照；FlexClone 卷；以及虚拟机磁盘还原</block>
+  <block id="035793b8ec669871e80b3444230fd065" category="cell">/api/protocols/nfs/export-policies</block>
+  <block id="cd9413b7609c715cd2ea04f2ad78bf07" category="cell">read_create_modify</block>
+  <block id="c42571e694ffb2f3e968b0c0175281c3" category="cell">创建和更新导出策略</block>
+  <block id="06b7e60de283e2e758b24eb1b37b804f" category="cell">/api/storage/luns</block>
+  <block id="94fcb4ca3c87cd73d240001b47d8b315" category="cell">创建、恢复和删除 LUN 和临时 LUN 克隆</block>
+  <block id="5c879dec70d547596e57552c4f4f9eb1" category="cell">/api/protocols/san/igroups</block>
+  <block id="398eb6c5d1e1edb0088e0ef54049ca6f" category="cell">创建和验证启动器组，并在还原后移除临时 igroup</block>
+  <block id="943932cdd7f938ace06757f2ff8852ec" category="cell">/api/protocols/san/lun-maps</block>
+  <block id="6e8504a37e320cd444ed70e3cf7e1049" category="cell">映射和取消映射 LUN</block>
+  <block id="91443afe19221b584756b058dec25daa" category="cell">/api/storage/file/clone</block>
+  <block id="c7bde91eb70d1a5e9e14857d8570759d" category="cell">read_create</block>
+  <block id="2c93f5767ddabe13adff9c39c6686892" category="cell">备份前进行虚拟机克隆和克隆拆分状态检查</block>
+  <block id="43d9d4a0b75cfbede0f14fcc599f98af" category="cell">/api/private/cli/volume/snapshot/restore-file</block>
+  <block id="d44bfa0fd35e9d031fae8977a2cfd786" category="cell">从快照恢复 LUN</block>
+  <block id="0100d992071d5c1121847f70dbfc59b1" category="cell">/api/snapmirror/relationships</block>
+  <block id="3dcbc412678f40bc0aab8aa735dfc71e" category="cell">备份后更新 SnapMirror。仅当备份策略使用此选项时才需要。</block>
+  <block id="42c6a9b31870ca2da123418c45f9511e" category="cell">/api/storage/storage-units</block>
+  <block id="c9365bc530f6c171b41915b1097e40d7" category="cell">在 ASA r2 系统上进行配置、备份和还原。仅适用于 ASA r2 系统。</block>
+  <block id="0f9efc0a3f12acab5ccc6fd5b6f8d0eb" category="paragraph">要创建角色和用户，请在 ONTAP 集群上完成以下步骤：</block>
+  <block id="07692aef50fbcf9e9b964733a38d015e" category="list-text">创建 REST 角色，对表中的每个端点和访问级别重复命令：</block>
+  <block id="200161b84af9b08cee63cc24ef04a8af" category="list-text">创建 SMP 用户并分配角色：</block>
+  <block id="d1022c0585696e00e8adb4965b6f88cd" category="paragraph">当您使用 SVM 管理 LIF 将 ONTAP 添加到 SMP 时，请在 SVM 上创建角色和用户。使用<block ref="f1851eed8781f22db14d4f07a13e575d" prefix=" " category="inline-code"></block>命令将 SMP 可以使用的聚合分配给 SVM，以便它们在配置期间可用。</block>
+  <block id="4c2a1e8238b5d37500269ff2b75d8354" category="list-text">从<block ref="93ce45ea0c39b01c06070ddd3f744762" category="inline-link-rx"></block>下载 SMP 包（约 17MB）。</block>
+  <block id="fd64d3e594ae5173f2ee62f662308cac" category="list-text">具有所需权限的 ONTAP 用户。有关详细信息，请参见 <block ref="a6468b781b3a89dc13c3fee9d1db81a2" category="inline-xref-macro-rx"></block>。</block>
+  <block id="e3cb810a941efd7da8cfefca1ae812ea" category="section-title">警报</block>
+  <block id="6d92ad33e7ce2c1a31653b50fb8f3fa3" category="paragraph">SMP 不会发送失败作业的电子邮件或其他通知。使用流程日志查看作业状态。对于主动警报，请在存储和虚拟机监控程序层上配置通知：</block>
+  <block id="b80656f51c56254acff05e0bfe216414" category="inline-link-macro">配置 EMS 事件通知</block>
+  <block id="ea2d04f29c5ae8cbd6dc375853f0b1c1" category="list-text">*ONTAP*：配置 EMS 事件通知，以发送有关卷容量、快照、SnapMirror 和反勒索软件事件的电子邮件或 syslog 警报。有关详细信息，请参见 <block ref="1229d2b5aaa12b3da49f611b3bd36f9f" category="inline-link-macro-rx"></block>。</block>
+  <block id="da2e05a5c374cc104c047a20b24eb15c" category="inline-link-macro">Proxmox VE 通知文档</block>
+  <block id="7950313367ac821c19ca460522fd5abc" category="list-text">*Proxmox VE*：在 Proxmox VE 通知系统中配置通知目标（SMTP、sendmail 或 webhook）和匹配器，以接收节点和存储事件的警报。有关详细信息，请参见 <block ref="2657d51fe7d7d917f5432143c4d7ace6" category="inline-link-macro-rx"></block>。</block>
 </blocks>
